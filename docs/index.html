@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gear Closet — Weather-Aware Outdoor Gear & Kit Planning</title>
+  <meta name="description" content="Stop guessing what to wear before you head out. Catalog your gear, check live forecasts, and get body-zone layering recommendations backed by your own comfort ratings." />
+  <style>
+    :root {
+      --teal-dark: #0f766e;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --teal-bg: #f0fdfa;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 80 Q 80 20 160 80 T 320 80 M0 160 Q 90 100 180 160 T 320 160 M0 240 Q 70 190 150 240 T 320 240 M40 0 Q 10 90 60 180 T 40 320 M210 0 Q 260 100 200 200 T 230 320' fill='none' stroke='%23cbd5e1' stroke-width='1.2' opacity='0.45'/%3E%3C/svg%3E");
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+      background: rgba(248, 250, 252, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--teal-dark);
+    }
+    .brand-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--teal-dark); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--teal-dark);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+    .btn-primary:hover { background: var(--teal); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--teal-dark);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--teal); }
+    .btn-sm { padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--teal-bg);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-light);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 780px;
+      margin: 0 auto 18px;
+    }
+    .hero h1 span { color: var(--teal-dark); }
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Section headings */
+    section { padding: 52px 0; }
+    .section-title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .section-title h2 {
+      font-size: 1.9rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+    .section-title p { color: var(--muted); max-width: 580px; margin: 0 auto; }
+
+    /* 3-Step Loop */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .step-num {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--teal-bg);
+      color: var(--teal-dark);
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      border: 1px solid var(--teal-light);
+    }
+    .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .feature-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal-dark);
+      margin-bottom: 6px;
+    }
+
+    /* Banner CTA */
+    .cta-banner {
+      background: var(--surface);
+      border: 1px solid var(--teal-light);
+      border-left: 5px solid var(--teal-dark);
+      border-radius: 18px;
+      padding: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 24px 0 48px;
+      box-shadow: 0 4px 16px rgba(15, 118, 110, 0.06);
+    }
+    .cta-banner h2 { font-size: 1.5rem; margin-bottom: 6px; }
+    .cta-banner p { color: var(--muted); max-width: 520px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <img src="gearcloset.png" alt="Gear Closet logo" class="brand-icon" />
+        <span>Gear Closet</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="http://34.56.9.18:8080/" class="btn btn-primary btn-sm">Launch App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Cycling · Gravel · MTB · Run · Hike · Ski</div>
+      <h1>Know exactly what to wear for <span>every forecast.</span></h1>
+      <p>
+        Gear Closet catalogs your outdoor clothing, checks live weather for your ride or hike,
+        and recommends body-zone layers backed by your own past comfort ratings—standalone or synced with Strava.
+      </p>
+      <div class="cta-row">
+        <a href="http://34.56.9.18:8080/" class="btn btn-primary">Launch Gear Closet →</a>
+        <a href="#features" class="btn btn-secondary">Explore Features</a>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="section-title">
+        <h2>How It Works</h2>
+        <p>A simple loop that gets smarter every time you head outside.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Catalog Your Closet</h3>
+          <p>Quick-add jackets, jerseys, gloves, and layers in seconds with warmth ratings (1–5), wind/water protection, brand, model, and wash tracking.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Plan My Kit</h3>
+          <p>Choose your activity, location, and start time. Live Open-Meteo forecasts score your gear per body zone and highlight matching saved sets.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Rate & Sync</h3>
+          <p>Tap "Just Right" or tweak individual zones that felt cold or warm. Optionally connect Strava to pull activities with historical weather attached.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-title">
+        <h2>Current Feature Set</h2>
+        <p>Built for real-world outdoor athletes across desktop web and mobile.</p>
+      </div>
+      <div class="features-grid">
+        <div class="card">
+          <span class="feature-tag">Weather Engine</span>
+          <h3>Body-Zone Recommendations</h3>
+          <p>Ranked suggestions for Head, Eyes, Neck, Core Base/Mid/Outer, Hands, Legs, and Feet tuned to temperature, wind chill, and precipitation.</p>
+        </div>
+        <div class="card">
+          <span class="feature-tag">Shortcuts</span>
+          <h3>Saved Sets & Match Detection</h3>
+          <p>Save go-to kits like Sub-Freezing Road or Shoulder-Season Hike. Plan My Kit automatically tells you when a recommendation matches a saved set.</p>
+        </div>
+        <div class="card">
+          <span class="feature-tag">Strava Sync</span>
+          <h3>Activities & Comfort History</h3>
+          <p>Import Strava workouts automatically with weather snapshots. Filter by unrated rides, sport, or source and log worn gear in seconds.</p>
+        </div>
+        <div class="card">
+          <span class="feature-tag">Social Layer</span>
+          <h3>Community Kits</h3>
+          <p>Opt in to share favorite sets and rated sessions with rounded weather context (never exact GPS). Filter by temp band, like setups, and clone kits.</p>
+        </div>
+        <div class="card">
+          <span class="feature-tag">Desktop Portal</span>
+          <h3>Bulk Editor & Analytics</h3>
+          <p>Manage attributes across your entire wardrobe quickly on desktop, track wash intervals, and view seasonal gear usage.</p>
+        </div>
+        <div class="card">
+          <span class="feature-tag">Multi-User</span>
+          <h3>Invite-Only Accounts</h3>
+          <p>Per-user default locations, private-by-default data, secure invite-based onboarding, and a dedicated Admin Portal.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta-banner">
+      <div>
+        <h2>Ready to dial in your layering?</h2>
+        <p>Sign in with your invite link or launch the Gear Closet web portal to start planning your next session.</p>
+      </div>
+      <a href="http://34.56.9.18:8080/" class="btn btn-primary">Open Gear Closet →</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Gear Closet · Hosted for outdoor athletes . Built with Python, PostgreSQL, Expo & Open-Meteo .
+    </div>
+  </footer>
+
+</body>
+</html>
